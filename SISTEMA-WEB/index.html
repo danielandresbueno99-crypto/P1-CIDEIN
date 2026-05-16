@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CIDEIN — Compañía de Ecología Industrial</title>
+  <style>
+    :root {
+      --bg-color: #EBF7FF;
+      --green: #2A7A3B;
+      --green-dark: #1d5c2c;
+      --blue: #1A5276;
+      --blue-light: #87CEEB;
+      --card-bg: #C8EAF5;
+      --border: #BDE3F5;
+      --text: #1a1a1a;
+      --muted: #555;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; color: var(--text); background: var(--bg-color); overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+
+    /* WATERMARK */
+    .watermark { position: fixed; bottom: -80px; right: -80px; width: 520px; height: 520px; opacity: 0.07; z-index: 0; pointer-events: none; animation: spin-slow 40s linear infinite; }
+    @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* NAV */
+    .nav { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(204, 231, 248, 0.95); backdrop-filter: blur(8px); z-index: 100; }
+    .nav-logo { font-size: 20px; font-weight: 700; letter-spacing: 0.06em; color: var(--green); }
+
+    /* SLIDETABS */
+    .slide-tabs { position: relative; display: flex; align-items: center; list-style: none; background: #0fa863cc; border: 2px solid #000000; border-radius: 100px; padding: 4px; gap: 0; }
+    .slide-tab { position: relative; z-index: 10; display: flex; align-items: center; gap: 5px; padding: 8px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; white-space: nowrap; color: #ffffff; mix-blend-mode: difference; border-radius: 100px; user-select: none; }
+    .slide-tab a { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .slide-cursor { position: absolute; z-index: 0; top: 4px; left: 4px; height: calc(100% - 8px); border-radius: 100px; background: #0004ff; pointer-events: none; opacity: 0; transition: left 0.2s cubic-bezier(0.25,0.8,0.25,1), width 0.2s cubic-bezier(0.25,0.8,0.25,1), opacity 0.15s ease; }
+
+    /* DROPDOWNS NAV */
+    .nav-dropdown { display: none; position: fixed; top: 68px; left: 0; right: 0; background: #fff; border-bottom: 3px solid var(--green); padding: 2rem; z-index: 99; box-shadow: 0 8px 32px rgba(42,122,59,0.15); }
+    .nav-dropdown.open { display: block; }
+    .dropdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; max-width: 900px; margin: 0 auto; }
+    .dropdown-card { background: #EBF7FF; border-radius: 12px; padding: 1.25rem; border: 1px solid var(--border); }
+    .dropdown-card h4 { font-size: 13px; font-weight: 700; color: var(--green); margin-bottom: 6px; }
+    .dropdown-card p { font-size: 12px; color: #555; line-height: 1.6; }
+    .dropdown-icon { font-size: 22px; margin-bottom: 8px; }
+    .dropdown-close { position: absolute; top: 1rem; right: 1.5rem; background: none; border: none; font-size: 20px; cursor: pointer; color: #888; }
+
+    /* FOUNDER CARDS */
+    .founder-card { background: linear-gradient(135deg, #EBF7FF, #D5F5E3); border-radius: 14px; padding: 1.5rem; border: 1px solid var(--border); text-align: center; }
+    .founder-avatar { width: 60px; height: 60px; border-radius: 50%; background: var(--green); color: #fff; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+    .founder-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .founder-role { font-size: 11px; color: var(--green); font-weight: 600; margin-bottom: 8px; }
+    .founder-bio { font-size: 11px; color: #666; line-height: 1.6; }
+
+    /* HERO */
+    .hero-wrapper { background: linear-gradient(135deg, #C8EAF5 0%, #D5F5E3 50%, #EBF7FF 100%); padding: 4rem 2rem 3rem; position: relative; z-index: 1; }
+    .hero-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; max-width: 960px; margin: 0 auto; align-items: center; }
+    .hero-tag { font-size: 11px; letter-spacing: 0.16em; color: var(--blue); text-transform: uppercase; margin-bottom: 1.25rem; display: block; font-weight: 700; }
+    .hero-text h1 { font-size: 32px; font-weight: 700; line-height: 1.2; margin-bottom: 1rem; color: #111; }
+    .hero-text h1 span { color: var(--green); }
+    .hero-text p { font-size: 14px; color: #444; line-height: 1.8; margin-bottom: 1rem; }
+    .hero-slogan { font-style: italic; font-size: 13px; color: var(--green); font-weight: 600; border-left: 3px solid var(--green); padding-left: 12px; margin-bottom: 1.5rem; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--green); color: #fff; padding: 0.8rem 1.75rem; border-radius: 100px; font-size: 14px; font-weight: 600; transition: background 0.15s; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .social-btns { display: flex; gap: 10px; margin-top: 1rem; flex-wrap: wrap; }
+    .btn-ig { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); color: #fff; padding: 10px 18px; border-radius: 100px; font-size: 13px; font-weight: 600; }
+    .btn-wa-sm { display: inline-flex; align-items: center; gap: 8px; background: #25D366; color: #fff; padding: 10px 18px; border-radius: 100px; font-size: 13px; font-weight: 600; }
+    .btn-wa-sm svg, .btn-ig svg { width: 16px; height: 16px; fill: #fff; }
+
+    /* VIDEO PLACEHOLDER */
+    .video-placeholder { background: #1A5276; border-radius: 16px; aspect-ratio: 16/9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border: 2px dashed var(--blue-light); cursor: pointer; }
+    .video-placeholder:hover { border-color: var(--green); }
+    .video-play { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .video-label { font-size: 13px; color: #AED6F1; font-weight: 600; }
+    .video-sub { font-size: 11px; color: #7FB3D3; }
+
+    /* ISO STRIP */
+    .iso-strip { background: #D5EEF9; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 0.75rem 2rem; text-align: center; font-size: 12px; color: var(--blue); letter-spacing: 0.06em; font-weight: 700; }
+
+    /* STATS */
+    .stats-strip { background: linear-gradient(135deg, var(--green), #0fa864); padding: 1.5rem 2rem; position: relative; z-index: 1; }
+    .stats-inner { display: flex; justify-content: center; gap: 3rem; max-width: 800px; margin: 0 auto; flex-wrap: wrap; }
+    .stat-item { text-align: center; color: #fff; }
+    .stat-num { font-size: 24px; font-weight: 700; display: block; }
+    .stat-label { font-size: 10px; opacity: 0.85; letter-spacing: 0.06em; }
+
+    /* FLIP CARDS */
+    .flip-section { padding: 2.5rem 2rem 1rem; max-width: 820px; margin: 0 auto; position: relative; z-index: 1; }
+    .flip-section-label { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--blue); margin-bottom: 12px; font-weight: 700; }
+    .flip-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .flip-card { perspective: 1000px; height: 160px; cursor: pointer; }
+    .flip-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(.4,2,.55,.44); }
+    .flip-card:hover .flip-inner { transform: rotateY(180deg); }
+    .flip-front, .flip-back { position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem; text-align: center; }
+    .flip-front { background: #C8EAF5; border: 1px solid var(--blue-light); }
+    .flip-back { background: var(--green); transform: rotateY(180deg); }
+    .flip-icon { font-size: 28px; margin-bottom: 8px; }
+    .flip-front h3 { font-size: 13px; font-weight: 700; color: var(--blue); }
+    .flip-back h3 { font-size: 12px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .flip-back p { font-size: 11px; color: #A9DFBF; line-height: 1.5; }
+
+    /* LAYOUT */
+    .divider { height: 1px; background: var(--border); margin: 0 2rem; }
+    .section { padding: 3.5rem 2rem; max-width: 860px; margin: 0 auto; position: relative; z-index: 1; }
+    .section-label { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--blue); margin-bottom: 10px; font-weight: 700; }
+    .section h2 { font-size: 24px; font-weight: 700; margin-bottom: 1.25rem; color: #111; }
+
+    /* QUIÉNES SOMOS */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; margin-top: 1.5rem; }
+    .about-text { font-size: 14px; color: #444; line-height: 1.8; }
+    .about-card { background: #C8EAF5; border-radius: 14px; padding: 1.5rem; border: 1px solid var(--blue-light); }
+    .about-card h3 { font-size: 15px; font-weight: 700; color: var(--green); margin-bottom: 0.5rem; }
+    .about-card p { font-size: 12px; color: #555; line-height: 1.7; margin-bottom: 10px; }
+    .green-tag { display: inline-block; font-size: 10px; padding: 3px 10px; border-radius: 100px; background: #D5F5E3; color: #1d5c2c; margin: 2px 2px 0 0; font-weight: 700; }
+
+    /* SERVICIOS TÉCNICOS */
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+    .service-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; transition: border-color 0.15s, transform 0.15s; }
+    .service-card:hover { border-color: var(--green); transform: translateY(-3px); }
+    .service-icon { font-size: 26px; margin-bottom: 0.75rem; }
+    .service-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #111; }
+    .service-card p { font-size: 12px; color: #666; line-height: 1.6; }
+
+    /* PROCESO */
+    .process-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.5rem; }
+    .step { background: #C8EAF5; border-radius: 12px; padding: 1.5rem; border: 1px solid var(--blue-light); text-align: center; }
+    .step-num { width: 36px; height: 36px; border-radius: 50%; background: var(--green); color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; }
+    .step h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #111; }
+    .step p { font-size: 12px; color: #555; line-height: 1.6; }
+
+    /* MODALIDADES DE COMPRA */
+    .buy-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.5rem; }
+    .buy-mode-card { background: #fff; border: 2px solid var(--border); border-radius: 12px; padding: 1.5rem; text-align: center; }
+    .buy-mode-num { font-size: 28px; font-weight: 800; color: var(--green); display: block; margin-bottom: 6px; }
+    .buy-mode-card h3 { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #111; }
+    .buy-mode-card p { font-size: 12px; color: #666; line-height: 1.6; }
+
+    /* IMPACTO */
+    .impact-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1.5rem; }
+    .impact-card { background: #fff; border: 2px solid var(--border); border-radius: 12px; padding: 1.5rem; text-align: center; }
+    .impact-num { font-size: 28px; font-weight: 700; color: var(--green); margin-bottom: 4px; }
+    .impact-card p { font-size: 12px; color: #555; line-height: 1.55; }
+
+    /* CLIENTES */
+    .clients-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+    .client-sector { background: #fff; border-radius: 12px; padding: 1.25rem; border: 1px solid var(--border); }
+    .client-sector h4 { font-size: 12px; font-weight: 700; color: var(--blue); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+    .client-name { font-size: 12px; color: #444; padding: 4px 0; border-bottom: 1px solid #f0f0f0; }
+    .client-name:last-child { border-bottom: none; }
+
+    /* TIPS */
+    .tips-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 1.5rem; }
+    .tip-card { background: #C8EAF5; border-radius: 12px; padding: 1.25rem; border: 1px solid var(--blue-light); }
+    .tip-icon { font-size: 22px; margin-bottom: 8px; }
+    .tip-card h4 { font-size: 13px; font-weight: 700; color: var(--blue); margin-bottom: 6px; }
+    .tip-card p { font-size: 12px; color: #555; line-height: 1.6; }
+
+    /* FORMULARIOS */
+    .forms-section { padding: 3.5rem 2rem; max-width: 860px; margin: 0 auto; position: relative; z-index: 1; }
+    .forms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+    .form-card { background: #C8EAF5; border-radius: 14px; padding: 1.75rem; border: 1px solid var(--blue-light); }
+    .form-card h3 { font-size: 16px; font-weight: 700; color: var(--green); margin-bottom: 6px; }
+    .form-card p { font-size: 12px; color: #555; margin-bottom: 1.25rem; line-height: 1.6; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .form-group label { font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: 0.06em; }
+    .form-group input, .form-group textarea, .form-group select { padding: 10px 14px; border: 1px solid var(--blue-light); border-radius: 8px; font-size: 13px; background: #fff; outline: none; transition: border-color 0.15s; font-family: system-ui, sans-serif; }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--green); }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .btn-form { display: inline-flex; align-items: center; gap: 8px; background: var(--green); color: #fff; padding: 11px 20px; border-radius: 100px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; margin-top: 8px; width: 100%; justify-content: center; transition: background 0.15s; }
+    .btn-form:hover { background: var(--green-dark); }
+
+    /* CONTACTO */
+    .contact-card { background: #C8EAF5; border-radius: 14px; padding: 2rem; margin-top: 1.5rem; display: flex; flex-direction: column; gap: 1rem; align-items: flex-start; border: 1px solid var(--blue-light); }
+    .contact-card p { font-size: 14px; color: #444; line-height: 1.75; }
+    .contact-info { font-size: 13px; color: #222; display: flex; flex-direction: column; gap: 8px; }
+    .contact-info span { display: flex; align-items: center; gap: 8px; }
+    .btn-wa { display: inline-flex; align-items: center; gap: 10px; background: #25D366; color: #fff; padding: 0.8rem 1.75rem; border-radius: 100px; font-size: 14px; font-weight: 600; }
+    .btn-wa svg { width: 18px; height: 18px; fill: #fff; }
+
+    /* MODAL */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(26,82,118,0.85); backdrop-filter: blur(6px); z-index: 1000; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease; }
+    .modal-overlay.active { display: flex; opacity: 1; }
+    .modal-container { background: #fff; width: 90%; max-width: 900px; max-height: 88vh; overflow-y: auto; border-radius: 16px; position: relative; padding: 3rem 2rem; box-shadow: 0 10px 50px rgba(0,0,0,0.3); transform: translateY(20px); transition: transform 0.3s ease; }
+    .modal-overlay.active .modal-container { transform: translateY(0); }
+    .modal-close { position: absolute; top: 15px; right: 20px; font-size: 32px; color: #888; cursor: pointer; border: none; background: none; line-height: 1; }
+    .modal-close:hover { color: var(--green); }
+    .modal-content-section { display: none; }
+    .modal-label { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--blue); margin-bottom: 10px; font-weight: 700; }
+    .modal-h2 { font-size: 26px; font-weight: 700; margin-bottom: 1.5rem; color: #111; }
+
+    /* FOOTER */
+    .footer { background: linear-gradient(135deg, var(--blue), var(--green)); color: #AED6F1; padding: 2rem; text-align: center; font-size: 12px; margin-top: 2rem; position: relative; z-index: 1; }
+    .footer strong { color: #fff; font-size: 15px; display: block; margin-bottom: 4px; }
+
+    @media (max-width: 700px) {
+      .hero-inner, .about-grid, .process-steps, .buy-modes, .impact-grid, .forms-grid, .tips-grid { grid-template-columns: 1fr; }
+      .flip-grid { grid-template-columns: repeat(2, 1fr); }
+      .slide-tab { padding: 6px 10px; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- WATERMARK SVG -->
+<svg class="watermark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <text x="50" y="60" text-anchor="middle" font-size="60" fill="#4CAF50">♻</text>
+</svg>
+
+<!-- ══ DROPDOWNS ══ -->
+<div class="nav-dropdown" id="dd-fundadores">
+  <button class="dropdown-close" onclick="closeAll()">✕</button>
+  <div class="dropdown-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+    <div class="founder-card">
+      <div class="founder-avatar">GM</div>
+      <p class="founder-name">Guillermo Morales</p>
+      <p class="founder-role">Fundador & Director General</p>
+      <p class="founder-bio">Pionero en ecología industrial en Bogotá. Lidera CIDEIN con más de dos décadas de experiencia transformando residuos sólidos industriales en recursos valiosos bajo la Norma ISO ICONTEC 14001.</p>
+    </div>
+    <div class="founder-card">
+      <div class="founder-avatar">♻️</div>
+      <p class="founder-name">Misión CIDEIN</p>
+      <p class="founder-role">Compañía de Ecología Industrial E.U.</p>
+      <p class="founder-bio">Resolver problemas técnicos para que los residuos dejen de ser un pasivo ambiental. No somos una fundación — somos ingeniería industrial al servicio del planeta.</p>
+    </div>
+    <div class="founder-card">
+      <div class="founder-avatar">📜</div>
+      <p class="founder-name">Marco Legal</p>
+      <p class="founder-role">Certificación & Normatividad</p>
+      <p class="founder-bio">Alineados a la Norma ISO ICONTEC 14001, requerimientos de la Secretaría del Ambiente y el Decreto 4741 de 2005 del Ministerio de Medio Ambiente.</p>
+    </div>
+  </div>
+</div>
+
+<div class="nav-dropdown" id="dd-compramos">
+  <button class="dropdown-close" onclick="closeAll()">✕</button>
+  <div class="dropdown-grid">
+    <div class="dropdown-card"><div class="dropdown-icon">💻</div><h4>Equipos electrónicos</h4><p>Computadores, impresoras, UPS, monitores, cables, servidores, baterías, transformadores, estabilizadores.</p></div>
+    <div class="dropdown-card"><div class="dropdown-icon">⚙️</div><h4>Metales industriales</h4><p>Cobre, aluminio, acero inoxidable, bronce, plomo, antimonio, hierro, zinc, níquel — ferrosos y no ferrosos.</p></div>
+    <div class="dropdown-card"><div class="dropdown-icon">📄</div><h4>Fibras vegetales / Papel</h4><p>Archivo muerto, archivos usados y papel industrial. Fibra secundaria de cualquier volumen.</p></div>
+    <div class="dropdown-card"><div class="dropdown-icon">🧴</div><h4>Polímeros / Plásticos</h4><p>Derivados del petróleo — hasta 75 tipos diferentes de plásticos industriales.</p></div>
+  </div>
+</div>
+
+<div class="nav-dropdown" id="dd-proceso">
+  <button class="dropdown-close" onclick="closeAll()">✕</button>
+  <div class="dropdown-grid">
+    <div class="dropdown-card"><div class="dropdown-icon">⚡</div><h4>Triturar</h4><p>Cables y líneas eléctricas bajo normatividad ambiental, cumpliendo la prohibición legal de quema.</p></div>
+    <div class="dropdown-card"><div class="dropdown-icon">🔥</div><h4>Fundir</h4><p>Metales ferrosos y no ferrosos transformados en lingotes fundidos reutilizables.</p></div>
+    <div class="dropdown-card"><div class="dropdown-icon">⚙️</div><h4>Moler</h4><p>Granulado de plásticos y fibras vegetales para reincorporación en la cadena productiva.</p></div>
+    <div class="dropdown-card"><div class="dropdown-icon">🛢️</div><h4>Recuperar & Purificar</h4><p>Sistemas CLEAN BURN (USA) para aceite quemado y CIRCUL-AIRE (Canadá) para purificación de aire.</p></div>
+  </div>
+</div>
+
+<div class="nav-dropdown" id="dd-impacto">
+  <button class="dropdown-close" onclick="closeAll()">✕</button>
+  <div class="dropdown-grid">
+    <div class="dropdown-card"><div class="dropdown-icon">💧</div><h4>75% ahorro de agua</h4><p>Al reciclar papel de fibra secundaria frente al proceso de fabricación con papel virgen.</p></div>
+    <div class="dropdown-card"><div class="dropdown-icon">⚡</div><h4>150% ahorro de energía</h4><p>El reciclaje de papel consume dramáticamente menos energía que la producción convencional.</p></div>
+    <div class="dropdown-card"><div class="dropdown-icon">🌳</div><h4>Cero tala de árboles</h4><p>Evitamos la destrucción de la capa vegetal de la tierra y el vertimiento de soda cáustica.</p></div>
+    <div class="dropdown-card"><div class="dropdown-icon">🚫</div><h4>Cero contaminación</h4><p>Prevenimos contaminación primaria (líquidos) y secundaria (foto-radiación, oxidación, lluvia ácida).</p></div>
+  </div>
+</div>
+
+<!-- ══ NAV ══ -->
+<nav class="nav">
+  <span class="nav-logo">CIDEIN</span>
+  <ul class="slide-tabs" id="slideTabs" onmouseleave="hideCursor()">
+    <li class="slide-tab" onmouseenter="moveCursor(this)" onclick="toggleDropdown('dd-fundadores', event)">👥 Fundadores</li>
+    <li class="slide-tab" onmouseenter="moveCursor(this)" onclick="toggleDropdown('dd-compramos', event)">📦 Compramos</li>
+    <li class="slide-tab" onmouseenter="moveCursor(this)" onclick="toggleDropdown('dd-proceso', event)">⚙️ Proceso</li>
+    <li class="slide-tab" onmouseenter="moveCursor(this)" onclick="toggleDropdown('dd-impacto', event)">🌿 Impacto</li>
+    <li class="slide-tab" onmouseenter="moveCursor(this)">
+      <a href="mailto:cidein-ecologiaindustrial@hotmail.com">📧 Contacto</a>
+    </li>
+    <li class="slide-tab" onmouseenter="moveCursor(this)">
+      <a href="https://wa.me/573012421718?text=Hola%20CIDEIN,%20quiero%20información" target="_blank">
+        <svg width="13" height="13" viewBox="0 0 24 24" style="fill:currentColor;vertical-align:middle;margin-right:3px;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp
+      </a>
+    </li>
+    <li class="slide-cursor" id="slideCursor"></li>
+  </ul>
+</nav>
+
+<!-- ══ HERO ══ -->
+<div class="hero-wrapper">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <span class="hero-tag">Ecología Industrial · Bogotá D.C. · Desde la fuente hasta la transformación</span>
+      <h1>Convertimos tus residuos en <span>recursos valiosos</span></h1>
+      <p>Somos la <strong>Compañía de Ecología Industrial E.U. (CIDEIN)</strong> — especialistas técnicos en gestión ambiental de residuos sólidos industriales. No somos una fundación: somos ingeniería industrial al servicio del planeta.</p>
+      <p class="hero-slogan">"...Por la tierra, por nosotros, por nuestros hijos ¡Es necesario reciclar...!"</p>
+      <a href="#contacto" class="btn-primary">♻️ Cotiza tus residuos</a>
+      <div class="social-btns">
+        <a href="https://instagram.com/TUCUENTA" target="_blank" class="btn-ig">
+          <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          Instagram
+        </a>
+        <a href="https://wa.me/573012421718?text=Hola%20CIDEIN" target="_blank" class="btn-wa-sm">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp
+        </a>
+      </div>
+    </div>
+  <div class="hero-video">
+ 
+  <video 
+    src="https://res.cloudinary.com/dd1odjruo/video/upload/v1778940892/pilas_cvwciw.mp4"
+    autoplay muted loop playsinline
+    style="width:100%;height:100%;object-fit:cover;border-radius:20px;">
+  </video>
+</div>
+</div>
+
+<div class="iso-strip">✅ Certificados bajo Norma ISO ICONTEC 14001 · Decreto 4741 de 2005 · Secretaría del Ambiente de Bogotá</div>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat-item"><span class="stat-num">75%</span><span class="stat-label">Ahorro de agua</span></div>
+    <div class="stat-item"><span class="stat-num">150%</span><span class="stat-label">Ahorro de energía</span></div>
+    <div class="stat-item"><span class="stat-num">75</span><span class="stat-label">Tipos de polímeros reciclados</span></div>
+    <div class="stat-item"><span class="stat-num">0</span><span class="stat-label">Vertimiento de soda cáustica</span></div>
+    <div class="stat-item"><span class="stat-num">+20</span><span class="stat-label">Años de experiencia</span></div>
+  </div>
+</div>
+
+<!-- FLIP CARDS -->
+<div class="flip-section">
+  <p class="flip-section-label">Los tres elementos que recuperamos del planeta</p>
+  <div class="flip-grid">
+    <div class="flip-card"><div class="flip-inner"><div class="flip-front"><div class="flip-icon">⚙️</div><h3>Minerales</h3></div><div class="flip-back"><h3>Metales</h3><p>Recursos finitos que la industria extrae. Su reciclaje evita el agotamiento de yacimientos naturales.</p></div></div></div>
+    <div class="flip-card"><div class="flip-inner"><div class="flip-front"><div class="flip-icon">🧴</div><h3>Polímeros</h3></div><div class="flip-back"><h3>Plásticos</h3><p>Derivados del petróleo — recurso no renovable. Hasta 75 tipos reciclables para desarrollo sostenible.</p></div></div></div>
+    <div class="flip-card"><div class="flip-inner"><div class="flip-front"><div class="flip-icon">📄</div><h3>Fibras</h3></div><div class="flip-back"><h3>Papel & Celulosa</h3><p>Extraídas de árboles para papel, tela y muebles. Su reciclaje preserva la capa vegetal de la tierra.</p></div></div></div>
+    <div class="flip-card"><div class="flip-inner"><div class="flip-front"><div class="flip-icon">💻</div><h3>Electrónica</h3></div><div class="flip-back"><h3>RAEE</h3><p>Residuos de aparatos eléctricos y electrónicos que contienen metales preciosos recuperables.</p></div></div></div>
+  </div>
+</div>
+
+<!-- QUIÉNES SOMOS -->
+<div class="divider"></div>
+<div class="section" id="quienes">
+  <p class="section-label">Quiénes somos</p>
+  <h2>Ecología industrial con propósito técnico</h2>
+  <div class="about-grid">
+    <p class="about-text">
+      <strong>CIDEIN</strong> — Compañía de Ecología Industrial E.U. — es una empresa bogotana especializada en la gestión técnica de residuos sólidos industriales. Nuestro enfoque es la <strong>ecología industrial</strong>: resolver los problemas técnicos generados por el gran volumen de residuos que las empresas en Bogotá D.C. no pueden desechar como basura común.<br><br>
+      Ofrecemos una solución integral que comprende desde la <strong>separación y descontaminación en la fuente empresarial</strong> hasta la <strong>transformación final</strong> de los materiales. Se llama "Gestión Ambiental" porque su ejecución técnica asegura que no se degrade ni se contamine el medio ambiente durante todo el proceso.<br><br>
+      Además de comprar residuos, brindamos <strong>asesoría para crear la División de Gestión Ambiental</strong> dentro de las organizaciones y dictamos <strong>talleres de reciclaje</strong> para empleados, aplicables en oficinas, hogares y conjuntos residenciales.
+    </p>
+    <div class="about-card">
+      <h3>Datos de contacto</h3>
+      <p>📍 Calle 159A No. 22-21 Int. 102, Bogotá D.C.</p>
+      <p>👤 Guillermo Morales — Director General</p>
+      <p>📞 (601) 747-5220 &nbsp;|&nbsp; 📱 320 206096</p>
+      <p>💬 WhatsApp: 301-242-1718</p>
+      <p>📧 cidein-ecologiaindustrial@hotmail.com</p>
+      <br>
+      <h3>¿Con qué trabajamos?</h3>
+      <span class="green-tag">Metales ferrosos</span>
+      <span class="green-tag">Metales no ferrosos</span>
+      <span class="green-tag">Polímeros</span>
+      <span class="green-tag">Fibra secundaria</span>
+      <span class="green-tag">Electrónica obsoleta</span>
+      <span class="green-tag">Aceite quemado</span>
+      <span class="green-tag">Cables eléctricos</span>
+      <span class="green-tag">Archivo muerto</span>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICIOS TÉCNICOS -->
+<div class="divider"></div>
+<div class="section" id="servicios">
+  <p class="section-label">Portafolio técnico</p>
+  <h2>Servicios especializados de transformación</h2>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon">⚡</div>
+      <h3>Triturar</h3>
+      <p>Cables y líneas eléctricas bajo normatividad ambiental. Cumplimos la prohibición legal de quema por alta toxicidad.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🔥</div>
+      <h3>Fundir</h3>
+      <p>Transformamos metales ferrosos y no ferrosos en lingotes fundidos reutilizables para la industria.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">⚙️</div>
+      <h3>Moler</h3>
+      <p>Granulado de plásticos y fibras vegetales de papel para su reincorporación en la cadena productiva.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🛢️</div>
+      <h3>Recuperar aceite</h3>
+      <p>Plantas CLEAN BURN (USA) — generan vapor para lavado de maquinaria y eliminan partículas contaminantes.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">💨</div>
+      <h3>Purificar aire</h3>
+      <p>Sistemas CIRCUL-AIRE (Canadá) para laboratorios, cafeterías, hospitales y salas de exhibición.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🎓</div>
+      <h3>Capacitación</h3>
+      <p>Talleres prácticos de reciclaje para empleados. Aplicables en oficinas, hogares y conjuntos residenciales.</p>
+    </div>
+  </div>
+</div>
+
+<!-- PROCESO -->
+<div class="divider"></div>
+<div class="section" id="proceso">
+  <p class="section-label">Proceso de transformación</p>
+  <h2>Del residuo a la materia prima</h2>
+  <div class="process-steps">
+    <div class="step"><div class="step-num">1</div><h3>Separación en fuente</h3><p>Clasificación técnica de materiales por tipo y calidad directamente en las instalaciones de la empresa cliente.</p></div>
+    <div class="step"><div class="step-num">2</div><h3>Descontaminación</h3><p>Eliminación de sustancias nocivas bajo normatividad ambiental ISO 14001 y Decreto 4741 de 2005.</p></div>
+    <div class="step"><div class="step-num">3</div><h3>Transformación</h3><p>Triturado, fundición, molienda o granulado según el material. Lingotes, gránulos y nueva materia prima industrial.</p></div>
+  </div>
+</div>
+
+<!-- MODALIDADES DE COMPRA -->
+<div class="divider"></div>
+<div class="section">
+  <p class="section-label">Modelo de operación</p>
+  <h2>Tres modalidades de compra — Pago de contado</h2>
+  <div class="buy-modes">
+    <div class="buy-mode-card">
+      <span class="buy-mode-num">1</span>
+      <h3>Por tonelaje</h3>
+      <p>Pesaje directo del material en la fuente empresarial. Precio justo basado en el peso real.</p>
+    </div>
+    <div class="buy-mode-card">
+      <span class="buy-mode-num">2</span>
+      <h3>Por volumen</h3>
+      <p>Evaluación del volumen total de equipos y materiales en desuso.</p>
+    </div>
+    <div class="buy-mode-card">
+      <span class="buy-mode-num">3</span>
+      <h3>Por valor en libros</h3>
+      <p>Teniendo en cuenta depreciación y ajustes por inflación del inventario.</p>
+    </div>
+  </div>
+  <div style="margin-top:1.25rem;padding:1.25rem 1.5rem;background:#D5F5E3;border-radius:12px;border:1px solid #A9DFBF;">
+    <p style="font-size:14px;color:#1d5c2c;font-weight:600;">✅ Costo cero de operación: CIDEIN asume transporte, mano de obra especializada y todos los procesos de selección, desarme y carga. Pago en efectivo en el momento exacto del cargue.</p>
+  </div>
+</div>
+
+<!-- IMPACTO -->
+<div class="divider"></div>
+<div class="section" id="impacto">
+  <p class="section-label">Impacto ambiental</p>
+  <h2>Lo que logramos juntos</h2>
+  <div class="impact-grid">
+    <div class="impact-card"><p class="impact-num">75%</p><p>Ahorro de agua al reciclar papel de fibra secundaria vs. papel virgen</p></div>
+    <div class="impact-card"><p class="impact-num">150%</p><p>Ahorro de energía en comparación con la producción convencional de papel</p></div>
+    <div class="impact-card"><p class="impact-num">0</p><p>Tala de árboles — preservamos la capa vegetal de la tierra completamente</p></div>
+    <div class="impact-card"><p class="impact-num">🌿</p><p>Eliminamos soda cáustica, foto-radiación, oxidación y lluvia ácida sobre residuos</p></div>
+  </div>
+</div>
+
+<!-- CLIENTES -->
+<div class="divider"></div>
+<div class="section">
+  <p class="section-label">Portafolio de clientes</p>
+  <h2>Empresas e instituciones que confían en CIDEIN</h2>
+  <div class="clients-grid">
+    <div class="client-sector">
+      <h4>🏥 Sector Salud</h4>
+      <p class="client-name">Clínica del Country</p>
+      <p class="client-name">Colmédica</p>
+      <p class="client-name">Colsubsidio</p>
+      <p class="client-name">Cafam</p>
+      <p class="client-name">La Santé</p>
+      <p class="client-name">Chalver</p>
+    </div>
+    <div class="client-sector">
+      <h4>🏦 Sector Financiero</h4>
+      <p class="client-name">Banco de Crédito</p>
+      <p class="client-name">ATH</p>
+      <p class="client-name">Servibanca</p>
+    </div>
+    <div class="client-sector">
+      <h4>🏗️ Construcción & Comercio</h4>
+      <p class="client-name">Amarilo</p>
+      <p class="client-name">Torre Colpatria</p>
+      <p class="client-name">Edificio CCI</p>
+      <p class="client-name">Edificio Avianca</p>
+      <p class="client-name">Atlantis Plaza</p>
+      <p class="client-name">C.C. Bulevar</p>
+      <p class="client-name">C.C. Cedritos</p>
+    </div>
+    <div class="client-sector">
+      <h4>🎓 Educación & Otros</h4>
+      <p class="client-name">Universidad Javeriana</p>
+      <p class="client-name">Centro de Convenciones GJDQ</p>
+      <p class="client-name">Policía Nacional</p>
+    </div>
+  </div>
+</div>
+
+<!-- TIPS ECOLÓGICOS -->
+<div class="divider"></div>
+<div class="section">
+  <p class="section-label">Tips ecológicos</p>
+  <h2>Consejos técnicos para tu empresa y hogar</h2>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-icon">🥛</div>
+      <h4>Manejo higiénico de envases</h4>
+      <p>Lava siempre los envases de lácteos antes de desecharlos. Evita la descomposición orgánica, malos olores y la contaminación del papel reciclable con el que entran en contacto.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔥</div>
+      <h4>Seguridad en cuartos de basura</h4>
+      <p>Instala velas o quemadores de gas pequeños en los cuartos de residuos orgánicos para quemar los gases lixiviados y prevenir explosiones por acumulación o toxicidad.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">💻</div>
+      <h4>Salud & ergonomía laboral</h4>
+      <p>Los empleados de oficina deben quitarse los zapatos periódicamente y tocar el suelo o la pared con las manos. Descarga la energía estática acumulada por el uso prolongado de computadores — previene migrañas y estrés.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🧴</div>
+      <h4>Disposición de químicos domésticos</h4>
+      <p>Los envases de productos de aseo e insecticidas deben desecharse completamente lavados, cerrados y protegidos de la basura general para evitar contaminación acelerada por radiación solar u oxidación.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FORMULARIOS -->
+<div class="divider"></div>
+<div class="forms-section">
+  <p class="section-label">Regístrate</p>
+  <h2>¿Tienes residuos o quieres cotizar?</h2>
+  <div class="forms-grid">
+    <div class="form-card">
+      <h3>📋 Registro de inventario</h3>
+      <p>Comparte el inventario de tus residuos y en menos de 24h te cotizamos el retiro.</p>
+      <form onsubmit="enviarFormulario(event,'inventario')">
+        <div class="form-group"><label>Empresa</label><input type="text" placeholder="Nombre de la empresa" required/></div>
+        <div class="form-group"><label>Contacto</label><input type="text" placeholder="Tu nombre completo" required/></div>
+        <div class="form-group"><label>WhatsApp</label><input type="tel" placeholder="+57 300 000 0000" required/></div>
+        <div class="form-group"><label>Tipo de residuo</label>
+          <select required>
+            <option value="">Selecciona...</option>
+            <option>Electrónica obsoleta (RAEE)</option>
+            <option>Metales ferrosos</option>
+            <option>Metales no ferrosos</option>
+            <option>Papel y archivo muerto</option>
+            <option>Polímeros / Plásticos</option>
+            <option>Cables eléctricos</option>
+            <option>Aceite quemado</option>
+            <option>Mixto</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Descripción</label><textarea placeholder="Cantidad aproximada, estado del material, cómo desea la valoración (tonelaje, volumen o valor en libros)..."></textarea></div>
+        <button type="submit" class="btn-form">📦 Enviar inventario por WhatsApp</button>
+      </form>
+    </div>
+    <div class="form-card">
+      <h3>💰 Solicitar cotización</h3>
+      <p>Déjanos tus datos. CIDEIN asume todos los costos operativos — transporte, mano de obra y carga.</p>
+      <form onsubmit="enviarFormulario(event,'cotizacion')">
+        <div class="form-group"><label>Empresa</label><input type="text" placeholder="Nombre de la empresa" required/></div>
+        <div class="form-group"><label>Contacto</label><input type="text" placeholder="Tu nombre completo" required/></div>
+        <div class="form-group"><label>WhatsApp</label><input type="tel" placeholder="+57 300 000 0000" required/></div>
+        <div class="form-group"><label>Correo</label><input type="email" placeholder="correo@empresa.com"/></div>
+        <div class="form-group"><label>¿Qué necesitas?</label><textarea placeholder="Describe el servicio: compra de residuos, asesoría ambiental, capacitación, purificación de aire, recuperación de aceite..." required></textarea></div>
+        <button type="submit" class="btn-form">💬 Solicitar por WhatsApp</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACTO -->
+<div class="divider"></div>
+<div class="section" id="contacto">
+  <p class="section-label">Contacto directo</p>
+  <h2>¿Tienes residuos industriales?</h2>
+  <div class="contact-card">
+    <p>Escríbenos por WhatsApp o llámanos. En menos de 24 horas cotizamos el retiro y compra de tus residuos. <strong>Costo cero de operación</strong> — nosotros asumimos transporte, mano de obra y carga. Pago en efectivo en el momento del cargue.</p>
+    <div class="contact-info">
+      <span>📍 Calle 159A No. 22-21 Int. 102, Bogotá D.C.</span>
+      <span>👤 Guillermo Morales — Director General</span>
+      <span>📞 (601) 747-5220 &nbsp;·&nbsp; 📱 320 206096</span>
+      <span>📧 cidein-ecologiaindustrial@hotmail.com</span>
+      <span>📜 ISO ICONTEC 14001 · Decreto 4741 de 2005</span>
+    </div>
+    <a href="https://wa.me/573012421718?text=Hola%20CIDEIN,%20quiero%20cotizar%20mis%20residuos%20industriales" class="btn-wa" target="_blank">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Cotizar al 301-242-1718
+    </a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <strong>CIDEIN — Compañía de Ecología Industrial E.U.</strong>
+  Calle 159A No. 22-21 Int. 102, Bogotá D.C. · (601) 747-5220<br>
+  cidein-ecologiaindustrial@hotmail.com · ISO ICONTEC 14001 · © 2026<br>
+  <em style="color:rgba(255,255,255,0.6);font-size:11px;">"...Por la tierra, por nosotros, por nuestros hijos ¡Es necesario reciclar...!"</em>
+</div>
+
+<!-- MODAL (fundadores/compramos/proceso/impacto desde nav) -->
+<div id="cidein-modal" class="modal-overlay">
+  <div class="modal-container">
+    <button class="modal-close" onclick="cerrarModal()">✕</button>
+    <div id="modal-fundadores" class="modal-content-section">
+      <p class="modal-label">Quiénes somos</p>
+      <h2 class="modal-h2">Fundadores de CIDEIN</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:1.5rem;justify-content:center;">
+        <div class="founder-card" style="max-width:280px;">
+          <div class="founder-avatar">GM</div>
+          <p class="founder-name">Guillermo Morales</p>
+          <p class="founder-role">Fundador & Director General</p>
+          <p class="founder-bio">Más de dos décadas liderando CIDEIN como empresa pionera en ecología industrial en Bogotá. Experto en gestión técnica de residuos sólidos, procesos de fundición, trituración y recuperación de materiales bajo la Norma ISO ICONTEC 14001 y el Decreto 4741 de 2005.</p>
+        </div>
+        <div class="founder-card" style="max-width:280px;">
+          <div class="founder-avatar">🏭</div>
+          <p class="founder-name">CIDEIN E.U.</p>
+          <p class="founder-role">Compañía de Ecología Industrial</p>
+          <p class="founder-bio">No somos una fundación. Somos una compañía de ingeniería y ecología industrial que resuelve problemas técnicos para que los residuos dejen de ser un pasivo ambiental. Operamos con tecnología CLEAN BURN (USA) y CIRCUL-AIRE (Canadá).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── SLIDETABS ──
+  function moveCursor(tab) {
+    const cursor = document.getElementById('slideCursor');
+    const tabs = document.getElementById('slideTabs');
+    const tabsRect = tabs.getBoundingClientRect();
+    const tabRect = tab.getBoundingClientRect();
+    cursor.style.left = (tabRect.left - tabsRect.left - 4 + tabs.scrollLeft) + 'px';
+    cursor.style.width = tabRect.width + 'px';
+    cursor.style.opacity = '1';
+  }
+  function hideCursor() {
+    document.getElementById('slideCursor').style.opacity = '0';
+  }onmouseleave
+
+  // ── DROPDOWNS ──
+  function toggleDropdown(id, event) {
+    if (event) event.stopPropagation();
+    const all = document.querySelectorAll('.nav-dropdown');
+    const target = document.getElementById(id);
+    const isOpen = target.classList.contains('open');
+    all.forEach(d => d.classList.remove('open'));
+    if (!isOpen) target.classList.add('open');
+  }
+  function closeAll() {
+    document.querySelectorAll('.nav-dropdown').forEach(d => d.classList.remove('open'));
+  }
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.nav') && !e.target.closest('.nav-dropdown')) closeAll();
+  });
+
+  // ── MODAL ──
+  function cerrarModal() {
+    document.getElementById('cidein-modal').classList.remove('active');
+    setTimeout(() => { document.getElementById('cidein-modal').style.display = 'none'; document.body.style.overflow = 'auto'; }, 300);
+  }
+  window.onclick = function(e) { if (e.target === document.getElementById('cidein-modal')) cerrarModal(); }
+
+  // ── FORMULARIOS → WhatsApp ──
+  function enviarFormulario(e, tipo) {
+    e.preventDefault();
+    const form = e.target;
+    const inputs = form.querySelectorAll('input, textarea, select');
+    let msg = tipo === 'inventario' ? '📦 *Registro de inventario CIDEIN*\n\n' : '💰 *Solicitud de cotización CIDEIN*\n\n';
+    inputs.forEach(input => {
+      if (input.value.trim()) {
+        const label = input.closest('.form-group')?.querySelector('label')?.textContent || input.placeholder;
+        msg += `*${label}:* ${input.value.trim()}\n`;
+      }
+    });
+    window.open(`https://wa.me/573012421718?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+</script>
+</body>
+</html>
